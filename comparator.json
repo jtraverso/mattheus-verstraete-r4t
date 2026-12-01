@@ -1,0 +1,17 @@
+{
+  "challenge_module": "MVR4tChallenge",
+  "solution_module": "MVR4tSolution",
+  "theorem_names": [
+    "MattheusVerstraete.r4t_lower_bound",
+    "MattheusVerstraete.r4t_explicit",
+    "MattheusVerstraete.theorem3",
+    "MattheusVerstraete.hermitian_no_onan"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

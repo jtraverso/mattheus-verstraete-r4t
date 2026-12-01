@@ -1,0 +1,24 @@
+name = "mv_r4t"
+version = "0.1.0"
+defaultTargets = ["MVR4t", "MVR4tChallenge", "MVR4tSolution"]
+requiresModuleSystem = true
+
+[leanOptions]
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0-rc3"
+
+[[lean_lib]]
+name = "MVR4t"
+globs = ["MVR4t.+"]
+
+[[lean_lib]]
+name = "MVR4tChallenge"
+roots = ["MVR4tChallenge"]
+
+[[lean_lib]]
+name = "MVR4tSolution"
+roots = ["MVR4tSolution"]

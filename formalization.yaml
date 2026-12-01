@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The lower bound r(4,t) = Ω(t³/log⁴ t) of Mattheus and Verstraëte"
+  description: >-
+    A Lean 4 / Mathlib proof of the lower bound in Mattheus–Verstraëte, The asymptotics of r(4,t)
+    (Ann. of Math. 2024): for every t ≥ 2^64 and every n ≤ t³/(2^50 log⁴ t) there is a graph on
+    n vertices with no K₄ and no independent set of size t (r4t_explicit, and the Ω-form
+    r4t_lower_bound). Also proved: Theorem 3 (for every prime q ≥ 2^40 a K₄-free graph on
+    q³(q-1) vertices in which every set X of at least 256q² vertices spans at least
+    |X|(|X|-1)/(128q) ordered adjacent pairs) and Proposition 1 (O'Nan: no O'Nan configuration
+    among the affine secants of the Hermitian curve y^q + y = x^(q+1) over GF(q²), q prime).
+    The proof follows the paper: affine Hermitian unital over GF(q²) (norm and trace fibre
+    counts by root counting), O'Nan by the Gram-determinant argument, random complete bipartite
+    graphs in the point cliques (counted over all colourings, no measure theory), the lower-tail
+    bound proved through an exponential-moment bound for balanced binomials instead of
+    Hoeffding–Azuma, Lemmas 1–2 on small/medium/large cliques, the union bound, averaging to
+    larger sets, Kleitman–Winston counting of independent sets, averaging over k-subsets instead
+    of Bernoulli sampling, and Bertrand's postulate. Explicit constants differ from the paper's
+    (stated in the statements). Only primes q are used.
+  authors:
+    - "Juan Pablo Traverso Gianini"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Juan Pablo Traverso Gianini"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C55", "05D10", "05B25", "51E20"]
+
+repository:
+  role: "substantive-development"
+
+sources:
+  - title: "The asymptotics of r(4,t)"
+    authors:
+      - "Sam Mattheus"
+      - "Jacques Verstraëte"
+    id: "arXiv:2306.04007"
+    type: "paper"
+    location: "Annals of Mathematics 199 (2024); arXiv:2306.04007v5: Theorem 1 (lower bound), Theorem 3, Propositions 1, 2, 4, Lemmas 1–3"
+    relationship: "formalizes"
+    note: >-
+      The formalization is by a different author; the article's authors were not involved.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Theorem 1 lower bound, Theorem 3 (for primes q ≥ 2^40, our constants), Proposition 1 (affine
+    secants, q prime). Not formalized: Theorem 2 (multicolour), prime powers q, the point at
+    infinity and vertical secants of the unital, the upper bound r(4,t) = O(t³/log² t) (which is
+    a different, classical result).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+fidelity:
+  divergences: >-
+    r(4,t) > n is stated as the existence of a graph G on Fin n with G.CliqueFree 4 and
+    Gᶜ.CliqueFree t, for all n ≤ c t³/log⁴ t (no Ramsey-number definition is needed). The unital
+    is replaced by its affine part (q³ points, q³(q-1) non-vertical secants), a substructure of
+    the Hermitian unital; only prime q is used. Random choices are replaced by counting over all
+    colourings and over all k-subsets; Hoeffding–Azuma is replaced by an exponential moment
+    bound. Theorem 3 counts ordered adjacent pairs: |X|(|X|-1) ≤ 128 q · #{(u,v) ∈ X² : u ~ v},
+    i.e. e(X) ≥ |X|(|X|-1)/(256q), for |X| ≥ 256 q² and primes q ≥ 2^40 (paper: e(X) ≥ |X|²/(256q)
+    for |X| ≥ 2^24 q² and prime powers q ≥ 2^40).
+
+acknowledgements: >-
+  Mathlib and the Lean community.
