@@ -69,3 +69,41 @@ fidelity:
 
 acknowledgements: >-
   Mathlib and the Lean community.
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude Opus 5.5"]
+      framework: "Claude Code (Anthropic)"
+      tool_setup: >-
+        Wrote the Lean development (MVR4t/*.lean), the Challenge/Solution pair and the packaging
+        under the author's direction, checked with lake build, #print axioms and a comparison of
+        the elaborated Challenge and Solution statements (pp.all) (Lean v4.35.0-rc3, Mathlib
+        c55e6e786f49471c72fbddbec5415808896aec1e).
+      cost:
+        wall_time: "under a day"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: "Natural-language instructions in Spanish, directed by the author."
+  spend_usd: "subscription-based"
+  notes: >-
+    The result was chosen by the human author; the Lean development is AI-written under the
+    author's direction and mechanically verified: no sorry, axioms limited to propext,
+    Classical.choice and Quot.sound, identical elaborated statements in the Challenge and the
+    Solution.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.5 (AI agent in Claude Code, acting for the author)"
+  notes: >-
+    Agent review by Claude Opus 5.5, distinct from the mechanical verification. No independent
+    human review has been performed. No mathematical novelty is claimed.
+
+alignment:
+  namespace: "MattheusVerstraete"
+  statements:
+    - {source: "Theorem 1 (lower bound): r(4,t) = Ω(t³/log⁴ t)", lean: "MattheusVerstraete.r4t_lower_bound", module: "MVR4tChallenge", status: "proved"}
+    - {source: "Theorem 1 with explicit constants t ≥ 2^64, c = 2^-50", lean: "MattheusVerstraete.r4t_explicit", module: "MVR4tChallenge", status: "proved"}
+    - {source: "Theorem 3 (pseudorandom K4-free graph, our constants)", lean: "MattheusVerstraete.theorem3", module: "MVR4tChallenge", status: "proved"}
+    - {source: "Proposition 1 (O'Nan), affine secants, q prime", lean: "MattheusVerstraete.hermitian_no_onan", module: "MVR4tChallenge", status: "proved"}

@@ -1,4 +1,8 @@
-jobassign pid=14052 limit=10000MB: ok
+jobassign pid=31208 limit=10000MB: ok
+warning: MVR4tChallenge.lean:38:8: declaration uses `sorry`
+warning: MVR4tChallenge.lean:44:8: declaration uses `sorry`
+warning: MVR4tChallenge.lean:51:8: declaration uses `sorry`
+warning: MVR4tChallenge.lean:61:8: declaration uses `sorry`
 warning: MVR4t/Graph.lean:106:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
 Hint: Replace the deprecated name:
   i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
@@ -28,13 +32,6 @@ Hint: Replace the deprecated name:
 warning: MVR4t/Chernoff.lean:155:24: `if_neg` has been deprecated: Use `ite_eq_right` instead
 Hint: Replace the deprecated name:
   i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-warning: MVR4t/Pseudo.lean:115:2: `push_neg` has been deprecated. Prefer using `push Not` instead.
-If you'd rather continue using `push_neg` in your project, you can implement it as follows:
-```
-open Lean.Parser.Tactic in
-macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
-  `(tactic| push $cfg:optConfig Not $[$loc]?)
-```
 warning: MVR4t/Extend.lean:79:14: `if_pos` has been deprecated: Use `ite_eq_left` instead
 Hint: Replace the deprecated name:
   i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
@@ -49,6 +46,13 @@ Hint: Replace the deprecated name:
   i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
   Nat.add_sub_cancel
 Hint: Omit it from the simp argument list.
+warning: MVR4t/Pseudo.lean:115:2: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
 warning: MVR4t/Containers.lean:9:0: 'Mathlib.Data.Real.Basic' has been deprecated: please replace this import by
 import Mathlib.Basic.Real.Basic
 warning: MVR4t/Containers.lean:59:5: Variable name `h` is not explicitly referenced.
@@ -98,7 +102,6 @@ warning: MVR4t/Construction.lean:258:2: Try this:
 The goal is a proposition, so `let` is preferred over `letI`.
 The difference between `let` and `letI` is that `letI` inlines the value.
 But this is not relevant for proofs because of proof irrelevance.
-✔ [2698/2699] Built MVR4t.Final (47s)
 warning: MVR4t/Statements.lean:61:18: `dif_neg` has been deprecated: Use `dite_eq_right` instead
 Hint: Replace the deprecated name:
   d̵i̵f̵_̵n̵e̵g̵d̲i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
@@ -113,4 +116,5 @@ warning: MVR4t/Statements.lean:87:2: Try this:
 The goal is a proposition, so `let` is preferred over `letI`.
 The difference between `let` and `letI` is that `letI` inlines the value.
 But this is not relevant for proofs because of proof irrelevance.
-Build completed successfully (2699 jobs).
+✔ [2703/2704] Built MVR4tSolution (15s)
+Build completed successfully (2704 jobs).
