@@ -6,7 +6,8 @@ Authors: Juan Pablo Traverso Gianini
 module
 
 public import MVR4t.Containers
-public import Mathlib.Data.Nat.Choose.Mul
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Zify
 
 /-!
 # Random sampling of vertices (Section 4.2 of Mattheus–Verstraëte)
@@ -59,13 +60,9 @@ lemma descFactorial_mul_pow_le (k n t : ℕ) (hkn : k ≤ n) :
     rw [Nat.descFactorial_succ, Nat.descFactorial_succ, pow_succ, pow_succ]
     have h1 : (k - t) * n ≤ (n - t) * k := by
       rcases le_or_gt t k with h | h
-      · have : (k - t) * n + t * n = (n - t) * k + t * k := by
-          rw [← add_mul, Nat.sub_add_cancel h]
-          rcases le_or_gt t n with h' | h'
-          · rw [← add_mul, Nat.sub_add_cancel h', mul_comm]
-          · omega
-        have : t * k ≤ t * n := Nat.mul_le_mul_left _ hkn
-        omega
+      · have htn : t ≤ n := h.trans hkn
+        zify [h, htn]
+        nlinarith
       · rw [Nat.sub_eq_zero_of_le h.le, zero_mul]; exact Nat.zero_le _
     calc (k - t) * k.descFactorial t * (n ^ t * n)
         = ((k - t) * n) * (k.descFactorial t * n ^ t) := by ring
@@ -104,12 +101,14 @@ theorem exists_sample (G : SimpleGraph V) (k t : ℕ) (ht : 1 ≤ t) (htk : t �
       apply sum_congr rfl; intro I hI
       rw [← card_filter]
       have hIt : #I = t := (mem_filter.mp hI).2.1
-      rw [← hIt, ← card_univ]
+      rw [← hIt, hn, ← card_univ]
       exact card_supersets univ I (subset_univ _) k (hIt ▸ htk)
     have hlow : 2 * n.choose k ≤ c * (n - t).choose (k - t) := by
-      rw [← hsum, ← card_univ, ← card_powersetCard, mul_comm, ← smul_eq_mul, ← sum_const]
+      have hck : n.choose k = #(powersetCard k (univ : Finset V)) := by
+        rw [card_powersetCard, card_univ]
+      rw [← hsum, hck, mul_comm, ← smul_eq_mul, ← sum_const]
       apply sum_le_sum; intro W hW; exact hcon W hW
-    have hid := Nat.choose_mul (n := n) (k := k) (s := t) hkn htk
+    have hid := Nat.choose_mul (n := n) (k := k) (s := t) htk
     have hpos : 0 < (n - t).choose (k - t) := Nat.choose_pos (by omega)
     have h2 : 2 * n.choose t ≤ c * k.choose t := by
       have : (n - t).choose (k - t) * (2 * n.choose t) ≤ (n - t).choose (k - t) * (c * k.choose t) :=

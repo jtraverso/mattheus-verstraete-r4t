@@ -6,6 +6,7 @@ Authors: Juan Pablo Traverso Gianini
 module
 
 public import MVR4t.Chernoff
+public import Mathlib.Algebra.Order.Chebyshev
 
 /-!
 # Clique structure of a set of lines (Lemmas 1 and 2 of Mattheus–Verstraëte)
@@ -50,10 +51,8 @@ theorem large_bound (hU : UniqueInter inc) (X : Finset L) (B : ℕ) (hB : 2 * #X
   have h2 : ∑ l ∈ X, d l ^ 2 ≤ v + #G ^ 2 := by
     have hoff : ∀ l, d l ^ 2 = d l + #((G.filter (fun p => inc p l)).offDiag) := by
       intro l
-      rw [offDiag_card]
-      have : d l ≤ d l * d l := Nat.le_mul_self _
-      simp only [hd] at this ⊢
-      rw [sq]; omega
+      simp only [hd]
+      rw [offDiag_card, Nat.add_sub_cancel' (Nat.le_mul_self _), sq]
     simp_rw [hoff]
     rw [sum_add_distrib, h1]
     apply Nat.add_le_add_left
@@ -132,7 +131,7 @@ theorem exists_good_U (hU : UniqueInter inc) (q ℓ : ℕ)
     nlinarith
   by_cases hcase : 64 * q ^ 3 ≤ ∑ p ∈ S, s p
   · -- small cliques
-    refine ⟨S, θ, by omega, fun p hp => ?_, ?_⟩
+    refine ⟨S, θ, le_trans (show 4 ≤ 2 ^ 14 * 1 by norm_num) (Nat.mul_le_mul_left (2 ^ 14) hℓ), fun p hp => ?_, ?_⟩
     · rw [hS, mem_filter] at hp; exact hp.2
     have hcard : #S ≤ q ^ 3 := (card_le_univ _).trans hP
     have hcs : (∑ p ∈ S, s p) ^ 2 ≤ #S * ∑ p ∈ S, s p ^ 2 := sq_sum_le_card_mul_sum_sq
@@ -153,7 +152,7 @@ theorem exists_good_U (hU : UniqueInter inc) (q ℓ : ℕ)
       have : 256 * q ^ 2 ≤ 256 * q ^ 3 := by nlinarith
       nlinarith
     constructor
-    · omega
+    · linarith
     · have : 64 * θ * ℓ * (256 * q ^ 2) ≤ 3584 * q ^ 3 := by
         rw [hθ]
         have h1 : 64 * (2 ^ 14 * ℓ) * ℓ * (256 * q ^ 2) = 2 ^ 28 * ℓ ^ 2 * q ^ 2 := by ring
@@ -161,10 +160,11 @@ theorem exists_good_U (hU : UniqueInter inc) (q ℓ : ℕ)
         have h2 : 2 ^ 28 * ℓ ^ 2 ≤ 3584 * q := by nlinarith
         calc 2 ^ 28 * ℓ ^ 2 * q ^ 2 ≤ 3584 * q * q ^ 2 := Nat.mul_le_mul_right _ h2
           _ = 3584 * q ^ 3 := by ring
-      omega
+      linarith
   · -- medium cliques
-    have hcaseM : 64 * q ^ 3 ≤ ∑ p ∈ M, s p := by omega
-    refine ⟨M, B, by omega, fun p hp => ?_, ?_⟩
+    have hcaseM : 64 * q ^ 3 ≤ ∑ p ∈ M, s p := by have := not_le.mp hcase; linarith
+    refine ⟨M, B, le_trans (show 4 ≤ 32 * 1 by norm_num) (Nat.mul_le_mul_left 32 (le_trans (show 1 ≤ 2 ^ 20 by norm_num) hq)),
+      fun p hp => ?_, ?_⟩
     · rw [hM, mem_filter] at hp; exact ⟨by omega, hp.2.2⟩
     have hE : θ * ∑ p ∈ M, s p ≤ ∑ p ∈ M, s p * (s p - 1) := by
       rw [mul_sum]; apply sum_le_sum; intro p hp
@@ -176,10 +176,12 @@ theorem exists_good_U (hU : UniqueInter inc) (q ℓ : ℕ)
       calc 2 ^ 20 * ℓ * q ^ 3 = 2 ^ 14 * ℓ * (64 * q ^ 3) := by ring
         _ ≤ 2 ^ 14 * ℓ * ∑ p ∈ M, s p := Nat.mul_le_mul_left _ hcaseM
     constructor
-    · have : 2048 * q ^ 3 ≤ 2 ^ 20 * ℓ * q ^ 3 := by nlinarith
-      omega
-    · have : 64 * B * ℓ * (256 * q ^ 2) ≤ 2 ^ 20 * ℓ * q ^ 3 := by
-        rw [hB]; ring_nf; nlinarith
-      omega
+    · have : 2048 * q ^ 3 ≤ 2 ^ 20 * ℓ * q ^ 3 :=
+        Nat.mul_le_mul_right _ (le_trans (show 2048 ≤ 2 ^ 20 * 1 by norm_num) (Nat.mul_le_mul_left (2 ^ 20) hℓ))
+      exact this.trans hE2
+    · have e : 64 * (32 * q) * ℓ * (256 * q ^ 2) = 2 ^ 19 * ℓ * q ^ 3 := by ring
+      have : 64 * B * ℓ * (256 * q ^ 2) ≤ 2 ^ 20 * ℓ * q ^ 3 := by
+        rw [hB, e]; exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by norm_num))
+      exact this.trans hE2
 
 end MVR4t

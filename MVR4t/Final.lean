@@ -65,11 +65,11 @@ theorem main_graph (t : ℕ) (ht : 2 ^ 64 ≤ t) :
       _ ≤ t := hLt
   have hQbig : 2 ^ 20 * L ^ 2 ≤ Q := by
     rw [hQ]; exact (Nat.le_div_iff_mul_le hDpos).mpr hbig
-  have hQ0 : Q ≠ 0 := by
-    have : 1 ≤ 2 ^ 20 * L ^ 2 := by positivity
-    omega
+  have hQ2 : 2 ≤ Q := le_trans (le_trans (show 2 ≤ 2 ^ 20 * 1 by norm_num)
+    (Nat.mul_le_mul_left _ (Nat.one_le_pow _ _ hL1))) hQbig
+  have hQ0 : Q ≠ 0 := by omega
   obtain ⟨q, hqp, hQq, hq2Q⟩ := Nat.exists_prime_lt_and_le_two_mul Q hQ0
-  haveI : Fact q.Prime := ⟨hqp⟩
+  have : Fact q.Prime := ⟨hqp⟩
   have hqℓ : 2 ^ 20 * L ^ 2 ≤ q := by omega
   have hq2 : q ≤ 2 ^ L := by
     have hD4 : 4 ≤ D := by rw [hD]; nlinarith
@@ -107,7 +107,10 @@ theorem main_graph (t : ℕ) (ht : 2 ^ 64 ≤ t) :
     have h1 : ((L ^ 2 * Q ^ 3 - 1 : ℕ) : ℝ) ≤ N := by exact_mod_cast hNnat
     rw [Nat.cast_sub hLQ1] at h1
     push_cast at h1
-    have h2 : (1 : ℝ) ≤ (L : ℝ) ^ 2 * (Q : ℝ) ^ 3 := by exact_mod_cast hLQ1
+    have hLQ2 : 2 ≤ L ^ 2 * Q ^ 3 :=
+      le_trans (show 2 ≤ 1 * 2 by norm_num) (Nat.mul_le_mul (Nat.one_le_pow _ _ hL1)
+        (le_trans hQ2 (Nat.le_self_pow (by norm_num) Q)))
+    have h2 : (2 : ℝ) ≤ (L : ℝ) ^ 2 * (Q : ℝ) ^ 3 := by exact_mod_cast hLQ2
     linarith
   have htR : (0 : ℝ) < t := by exact_mod_cast (show 0 < t by omega)
   have hDR : (D : ℝ) = 16384 * (L : ℝ) ^ 2 := by rw [hD]; push_cast; ring

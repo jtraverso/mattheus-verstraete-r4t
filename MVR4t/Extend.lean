@@ -69,19 +69,16 @@ lemma sum_adjCnt_powersetCard (G : SimpleGraph V) (X : Finset V) (m : ℕ) (hm :
       ∑ l ∈ X, ∑ l' ∈ X, if G.Adj l l' ∧ l ∈ Y ∧ l' ∈ Y then 1 else 0 := by
     intro Y hYm
     have hsub := (mem_powersetCard.mp hYm).1
-    unfold adjCnt
-    rw [← sum_filter]
-    have : X.filter (fun l => l ∈ Y) = Y := by
+    have hYX : X.filter (fun l => l ∈ Y) = Y := by
       ext x; simp only [mem_filter]; exact ⟨fun h => h.2, fun h => ⟨hsub h, h⟩⟩
-    have e : ∀ l ∈ X, (∑ l' ∈ X, if G.Adj l l' ∧ l ∈ Y ∧ l' ∈ Y then 1 else 0) =
-        if l ∈ Y then ∑ l' ∈ Y, if G.Adj l l' then 1 else 0 else 0 := by
-      intro l _
-      by_cases hl : l ∈ Y
-      · rw [if_pos hl, ← this, sum_filter]
-        apply sum_congr rfl; intro l' _
-        by_cases h1 : G.Adj l l' <;> by_cases h2 : l' ∈ Y <;> simp [h1, h2, hl]
-      · rw [if_neg hl]; apply sum_eq_zero; intro l' _; simp [hl]
-    rw [sum_congr rfl e, ← sum_filter, this]
+    calc adjCnt G Y = ∑ l ∈ X.filter (fun l => l ∈ Y), ∑ l' ∈ X.filter (fun l => l ∈ Y),
+          (if G.Adj l l' then 1 else 0) := by rw [hYX]; rfl
+      _ = _ := by
+        rw [sum_filter]; apply sum_congr rfl; intro l _
+        by_cases hl : l ∈ Y
+        · rw [if_pos hl, sum_filter]; apply sum_congr rfl; intro l' _
+          by_cases h1 : G.Adj l l' <;> by_cases h2 : l' ∈ Y <;> simp [h1, h2, hl]
+        · rw [if_neg hl]; symm; apply sum_eq_zero; intro l' _; simp [hl]
   rw [sum_congr rfl hY, sum_comm]
   unfold adjCnt
   rw [sum_mul]
@@ -98,8 +95,8 @@ lemma sum_adjCnt_powersetCard (G : SimpleGraph V) (X : Finset V) (m : ℕ) (hm :
 
 lemma choose_mul_identity (a b : ℕ) :
     (a + 2).choose (b + 2) * ((b + 2) * (b + 1)) = a.choose b * ((a + 2) * (a + 1)) := by
-  have h1 := Nat.succ_mul_choose_eq (a + 1) (b + 1)
-  have h2 := Nat.succ_mul_choose_eq a b
+  have h1 := Nat.add_one_mul_choose_eq (a + 1) (b + 1)
+  have h2 := Nat.add_one_mul_choose_eq a b
   calc (a + 2).choose (b + 2) * ((b + 2) * (b + 1))
       = ((a + 2).choose (b + 2) * (b + 2)) * (b + 1) := by ring
     _ = ((a + 2) * (a + 1).choose (b + 1)) * (b + 1) := by rw [← h1]

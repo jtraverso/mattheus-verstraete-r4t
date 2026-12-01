@@ -58,7 +58,7 @@ lemma compl_cliqueFree_comap (G : SimpleGraph W) (e : V ↪ W) (t : ℕ)
     (by rw [card_map]; exact hS.2)
   obtain ⟨i, hi, rfl⟩ := mem_map.mp ha
   obtain ⟨j, hj, rfl⟩ := mem_map.mp hb
-  have hij : i ≠ j := fun h => G.loopless _ (by rw [h] at hab; exact hab)
+  have hij : i ≠ j := fun h => by subst h; exact G.irrefl hab
   have := hS.1 (mem_coe.mpr hi) (mem_coe.mpr hj) hij
   rw [compl_adj] at this
   exact this.2 hab
@@ -111,7 +111,7 @@ theorem good_graph (hF : Fintype.card F = q ^ 2) (ℓ : ℕ) (hℓ : 1 ≤ ℓ)
         #X * (#X - 1) ≤ 128 * q * adjCnt G X := by
   obtain ⟨hU, hO, hline⟩ := unital_hyps F q hF
   have hP : Fintype.card (UPt F q) ≤ q ^ 3 := (card_UPt hF).le
-  obtain ⟨χ, hχ⟩ := exists_good_coloring hU q ℓ hline hP hℓ hqℓ (card_ULn_le F q hF ℓ hq2)
+  obtain ⟨χ, hχ⟩ := exists_good_coloring hU q ℓ (fun l => by convert hline l) hP hℓ hqℓ (card_ULn_le F q hF ℓ hq2)
   refine ⟨colGraph uinc χ, colGraph_cliqueFree hU hO χ, fun X hX => ?_⟩
   have hq1 : 1 ≤ q := le_trans (by nlinarith [Nat.one_le_pow 2 ℓ hℓ]) hqℓ
   have hm2 : 2 ≤ 256 * q ^ 2 := by nlinarith
@@ -125,7 +125,7 @@ theorem good_graph (hF : Fintype.card F = q ^ 2) (ℓ : ℕ) (hℓ : 1 ≤ ℓ)
     calc 512 * q ^ 3 * (N * (N - 1)) ≤ a * ((256 * q ^ 2) * (256 * q ^ 2 - 1)) := hl
       _ ≤ a * ((256 * q ^ 2) * (256 * q ^ 2)) := Nat.mul_le_mul_left _ hmm
       _ = 512 * q ^ 3 * (128 * q * a) := by ring
-  exact Nat.le_of_mul_le_mul_left h1 (by positivity)
+  exact Nat.le_of_mul_le_mul_left h1 (Nat.mul_pos (by norm_num) (pow_pos (by omega) 3))
 
 /-- **The construction for one prime.** -/
 theorem construction_field (hF : Fintype.card F = q ^ 2) (ℓ : ℕ) (hℓ : 1 ≤ ℓ)
@@ -137,12 +137,14 @@ theorem construction_field (hF : Fintype.card F = q ^ 2) (ℓ : ℕ) (hℓ : 1 �
   have hq20 : 2 ^ 20 ≤ q := le_trans (by nlinarith) hqℓ
   have hqℓ' : ℓ ^ 2 ≤ q := le_trans (by nlinarith) hqℓ
   have hqR : (0 : ℝ) < q := by exact_mod_cast (show 0 < q by omega)
+  have hq0 : (q : ℝ) ≠ 0 := hqR.ne'
+  have hq20' : 1048576 ≤ q := le_trans (by norm_num) hq20
   set n := Fintype.card (ULn F q) with hn
   have hncard : n = q ^ 3 * (q - 1) := card_ULn hF
   set β : ℝ := 1 / (128 * q) with hβ
   have hβ0 : 0 ≤ β := by positivity
   have hβ1 : β ≤ 1 := by
-    rw [hβ, div_le_one (by positivity)]
+    rw [hβ, div_le_one (by linarith)]
     have : (1 : ℝ) ≤ q := by exact_mod_cast (show 1 ≤ q by omega)
     linarith
   -- degree condition
@@ -171,7 +173,7 @@ theorem construction_field (hF : Fintype.card F = q ^ 2) (ℓ : ℕ) (hℓ : 1 �
         exact_mod_cast h2
       rw [Nat.cast_sub (by omega)] at this; push_cast at this; exact this
     rw [hβ]
-    rw [mul_one_div, div_le_iff₀ (by positivity)]
+    rw [mul_one_div, div_le_iff₀ (by linarith)]
     linarith
   -- the number of shrinking steps
   have hr : (n : ℝ) * (1 - β) ^ (512 * q * ℓ) < ((256 * q ^ 2 : ℕ) : ℝ) := by
@@ -179,7 +181,9 @@ theorem construction_field (hF : Fintype.card F = q ^ 2) (ℓ : ℕ) (hℓ : 1 �
       calc (1 - β) ^ (512 * q * ℓ) ≤ exp (-β) ^ (512 * q * ℓ) :=
             pow_le_pow_left₀ (by linarith) (one_sub_le_exp_neg β) _
         _ = exp (-(4 * ℓ : ℝ)) := by
-            rw [← exp_nat_mul]; congr 1; rw [hβ]; push_cast; field_simp; ring
+            rw [← exp_nat_mul]; congr 1; rw [hβ]; push_cast
+            rw [mul_neg, neg_inj, show (512 : ℝ) * q * ℓ * (1 / (128 * q)) = 4 * ℓ * (q / q) by ring,
+              div_self hq0, mul_one]
     have h2 : (n : ℝ) ≤ (2 : ℝ) ^ (4 * ℓ) := by
       exact_mod_cast card_ULn_le F q hF ℓ hq2
     have h3 : (2 : ℝ) ^ (4 * ℓ) < exp ((4 * ℓ : ℕ) : ℝ) := two_pow_lt_exp (4 * ℓ) (by omega)
@@ -193,9 +197,8 @@ theorem construction_field (hF : Fintype.card F = q ^ 2) (ℓ : ℕ) (hℓ : 1 �
       _ ≤ _ := h4
   have hne : Nonempty (ULn F q) := by
     rw [← Fintype.card_pos_iff, ← hn, hncard]
-    have : 1 ≤ q - 1 := by omega
-    positivity
-  have hcount := card_indep_le G β hβ0 hβ1 (256 * q ^ 2) hdeg (512 * q * ℓ) hr (8192 * q * ℓ ^ 2)
+    exact Nat.mul_pos (pow_pos (by omega) 3) (by omega)
+  have hcount := card_indep_le (G := G) β hβ0 hβ1 (256 * q ^ 2) hdeg (512 * q * ℓ) hr (8192 * q * ℓ ^ 2)
   -- sampling
   set k := ℓ ^ 2 * q ^ 2 * (q - 1) with hk
   have hkn : k ≤ n := by
@@ -206,27 +209,27 @@ theorem construction_field (hF : Fintype.card F = q ^ 2) (ℓ : ℕ) (hℓ : 1 �
   have htk : 8192 * q * ℓ ^ 2 ≤ k := by
     rw [hk]
     have : 8192 ≤ q * (q - 1) := by
-      have : 2 ^ 20 - 1 ≤ q - 1 := by omega
+      have : 1048575 ≤ q - 1 := by omega
       nlinarith
     calc 8192 * q * ℓ ^ 2 ≤ q * (q - 1) * q * ℓ ^ 2 := by
           apply Nat.mul_le_mul_right; exact Nat.mul_le_mul_right _ this
       _ = ℓ ^ 2 * q ^ 2 * (q - 1) := by ring
   have hratio : (k : ℝ) / n = (ℓ : ℝ) ^ 2 / q := by
     rw [hncard, hk]
-    have : (0 : ℝ) < ((q - 1 : ℕ) : ℝ) := by exact_mod_cast (show 0 < q - 1 by omega)
+    have h1 : ((q - 1 : ℕ) : ℝ) ≠ 0 := (Nat.cast_pos.mpr (show 0 < q - 1 by omega)).ne'
     push_cast
-    field_simp
+    rw [div_eq_div_iff (mul_ne_zero (pow_ne_zero 3 hq0) h1) hq0]
+    ring
   have hcnt : (#(indepSets G (8192 * q * ℓ ^ 2)) : ℝ) *
       ((k : ℝ) / n) ^ (8192 * q * ℓ ^ 2) < 2 := by
     rw [hratio]
     have hb := count_bound q ℓ hℓ hqℓ' hq2 (by omega)
-    rw [← hncard] at hb
-    calc (#(indepSets G (8192 * q * ℓ ^ 2)) : ℝ) * ((ℓ : ℝ) ^ 2 / q) ^ (8192 * q * ℓ ^ 2)
-        ≤ ((∑ j ∈ range (512 * q * ℓ + 1),
-            n.choose j * (256 * q ^ 2).choose (8192 * q * ℓ ^ 2 - j) : ℕ) : ℝ) *
-            ((ℓ : ℝ) ^ 2 / q) ^ (8192 * q * ℓ ^ 2) :=
-          mul_le_mul_of_nonneg_right (by exact_mod_cast hcount) (by positivity)
-      _ < 2 := hb
+    have hc2 : #(indepSets G (8192 * q * ℓ ^ 2)) ≤ ∑ j ∈ range (512 * q * ℓ + 1),
+        (q ^ 3 * (q - 1)).choose j * (256 * q ^ 2).choose (8192 * q * ℓ ^ 2 - j) := by
+      rw [← hncard]; exact hcount
+    refine lt_of_le_of_lt ?_ hb
+    apply mul_le_mul_of_nonneg_right _ (by positivity)
+    exact_mod_cast hc2
   obtain ⟨W, hWk, hWind⟩ := exists_sample G k (8192 * q * ℓ ^ 2) (by nlinarith) htk hkn hcnt
   -- transport to `Fin #W`
   let e : Fin #W ↪ ULn F q := ⟨fun i => (W.equivFin.symm i : ULn F q), fun i j h => by
@@ -244,7 +247,8 @@ end field
 /-- The field with `q²` elements. -/
 lemma galois_card (q : ℕ) [Fact q.Prime] :
     @Fintype.card (GaloisField q 2) (Fintype.ofFinite _) = q ^ 2 := by
-  rw [← Nat.card_eq_fintype_card]; exact GaloisField.card q 2 (by norm_num)
+  exact (@Nat.card_eq_fintype_card (GaloisField q 2) (Fintype.ofFinite _)).symm.trans
+    (GaloisField.card q 2 (by norm_num))
 
 /-- **The construction for one prime** (over `GaloisField q 2`). -/
 theorem construction (q : ℕ) [Fact q.Prime] (ℓ : ℕ) (hℓ : 1 ≤ ℓ)

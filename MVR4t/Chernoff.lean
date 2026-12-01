@@ -93,18 +93,16 @@ noncomputable def sz (inc : P → L → Prop) (X : Finset L) (p : P) : ℕ := #(
 lemma sum_exp_wpt (X : Finset L) (p : P) (lam : ℝ) :
     ∑ A : Finset L, exp (-(lam * (wpt inc X p A : ℝ))) =
       (2 : ℝ) ^ (Fintype.card L - sz inc X p) * bsum lam (sz inc X p) := by
-  have h : ∀ A : Finset L, exp (-(lam * (wpt inc X p A : ℝ))) =
-      (fun k : ℕ => exp (-(lam * (2 * (k : ℝ) * ((sz inc X p : ℝ) - k)))))
-        #(lineSet inc X p ∩ A) := by
+  set f : ℕ → ℝ := fun k => exp (-(lam * (2 * (k : ℝ) * ((sz inc X p : ℝ) - k)))) with hf
+  have h : ∀ A : Finset L, exp (-(lam * (wpt inc X p A : ℝ))) = f #(lineSet inc X p ∩ A) := by
     intro A
-    simp only [wpt, sz]
+    simp only [hf, wpt, sz]
     have hsd : #(lineSet inc X p \ A) + #(lineSet inc X p ∩ A) = #(lineSet inc X p) :=
       card_sdiff_add_card_inter _ _
     have : (#(lineSet inc X p \ A) : ℝ) = (#(lineSet inc X p) : ℝ) - #(lineSet inc X p ∩ A) := by
       rw [← hsd]; push_cast; ring
-    push_cast; rw [this]; ring_nf
-  simp_rw [h]
-  rw [sum_finset_inter_card]
+    push_cast; rw [this]
+  rw [sum_congr rfl (fun A _ => h A), sum_finset_inter_card]
   rfl
 
 /-- **Chernoff bound for the lower tail of the clique contributions.** -/
@@ -118,8 +116,8 @@ theorem card_low_le (X : Finset L) (U : Finset P) (lam θ : ℝ) (hlam : 0 ≤ l
   set g : P → Finset L → ℝ := fun p A => if p ∈ U then exp (-(lam * (wpt inc X p A : ℝ))) else 1
   have hprod : ∀ χ : P → Finset L, exp (-(lam * W χ)) = ∏ p, g p (χ p) := by
     intro χ
-    simp only [hW, g, mul_sum, neg_sum' , exp_sum]
-    rw [prod_ite_mem univ U, univ_inter]
+    simp only [hW, g]
+    rw [prod_ite_mem, univ_inter, mul_sum, ← sum_neg_distrib, exp_sum]
   -- Markov step
   have hmarkov : (#(univ.filter (fun χ : P → Finset L => W χ ≤ θ)) : ℝ) * exp (-(lam * θ)) ≤
       ∑ χ : P → Finset L, exp (-(lam * W χ)) := by
@@ -156,18 +154,18 @@ theorem card_low_le (X : Finset L) (U : Finset P) (lam θ : ℝ) (hlam : 0 ≤ l
         _ = _ := by rw [← mul_assoc, ← pow_add, Nat.sub_add_cancel hsz]
     · simp only [g, hE, if_neg hp, sum_const, card_univ, Fintype.card_finset, exp_zero,
         mul_one, nsmul_eq_mul, mul_one]
-      push_cast; rfl
+      norm_num
   have hall : ∏ p, ∑ A : Finset L, g p A ≤
       (2 : ℝ) ^ (Fintype.card L * Fintype.card P) * exp (∑ p, E p) := by
     calc ∏ p, ∑ A : Finset L, g p A ≤ ∏ p : P, ((2 : ℝ) ^ Fintype.card L * exp (E p)) :=
-          prod_le_prod (fun p _ => sum_nonneg (fun A _ => by
+          prod_le_prod₀ (fun p _ => sum_nonneg (fun A _ => by
             simp only [g]; split_ifs <;> positivity)) (fun p _ => hpt p)
       _ = _ := by
           rw [prod_mul_distrib, prod_const, card_univ, ← pow_mul, exp_sum]
   have hEsum : ∑ p, E p = -(lam * ∑ p ∈ U, ((sz inc X p : ℝ) * (sz inc X p - 1) / 2)) +
       lam ^ 2 / 2 * ∑ p ∈ U, (sz inc X p : ℝ) ^ 2 := by
     simp only [hE]
-    rw [← sum_filter, filter_mem_eq_inter, univ_inter, sum_add_distrib, ← sum_neg_distrib,
+    rw [← sum_filter, filter_mem_eq_inter, univ_inter, sum_add_distrib, sum_neg_distrib,
       mul_sum, mul_sum]
     congr 1; apply sum_congr rfl; intro p _; ring
   have hexp_pos := exp_pos (-(lam * θ))

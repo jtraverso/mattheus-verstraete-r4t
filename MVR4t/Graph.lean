@@ -116,7 +116,7 @@ lemma wpt_eq_sum (X : Finset L) (p : P) (A : Finset L) :
   change _ = ∑ l ∈ Y, _
   rw [sum_ite, sum_const, sum_const, smul_eq_mul, smul_eq_mul, filter_mem_eq_inter]
   have : Y.filter (fun l => l ∉ A) = Y \ A := by ext; simp
-  rw [this, inter_comm A Y, wpt, ← hY]
+  rw [this, wpt, ← hY]
   ring
 
 /-- **Edges inside `X` dominate the clique contributions.** -/

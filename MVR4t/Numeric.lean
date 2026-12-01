@@ -34,14 +34,15 @@ lemma term_bound (q ℓ j : ℕ) (hℓ : 1 ≤ ℓ) (hqℓ : ℓ ^ 2 ≤ q) (hq2
   have hℓq : ℓ ≤ ℓ ^ 2 := by nlinarith
   have hA1 : 1 ≤ A := by rw [hA]; nlinarith
   have hjA : j ≤ 512 * A := by rw [hA]; nlinarith
-  have hjt : j ≤ t := by rw [ht]; nlinarith
-  have hu4 : 4096 * A ≤ u := by rw [hu, ht]; rw [hA] at hjA; omega
+  have ht' : t = 8192 * A := by rw [ht, hA]; ring
+  have hjt : j ≤ t := by rw [ht']; omega
+  have hu4 : 4096 * A ≤ u := by rw [hu, ht']; omega
   set p : ℝ := (ℓ : ℝ) ^ 2 / q with hp
   have hp0 : 0 ≤ p := by positivity
   -- first factor
   have hk : ((q ^ 3 * (q - 1) : ℕ) : ℝ) * p ≤ (2 : ℝ) ^ (4 * ℓ) := by
     have h1 : ((q ^ 3 * (q - 1) : ℕ) : ℝ) * p = (ℓ : ℝ) ^ 2 * q ^ 2 * ((q - 1 : ℕ) : ℝ) := by
-      rw [hp]; push_cast; field_simp
+      rw [hp]; push_cast; field_simp; try ring
     rw [h1]
     have h2 : ((ℓ ^ 2 * q ^ 2 * (q - 1) : ℕ) : ℝ) ≤ ((2 ^ (4 * ℓ) : ℕ) : ℝ) := by
       apply Nat.cast_le.mpr
@@ -67,35 +68,32 @@ lemma term_bound (q ℓ j : ℕ) (hℓ : 1 ≤ ℓ) (hqℓ : ℓ ^ 2 ≤ q) (hq2
   -- second factor
   have hupos : 0 < u := by omega
   have huR : (0 : ℝ) < u := by exact_mod_cast hupos
-  have hmp : ((256 * q ^ 2 : ℕ) : ℝ) * p = 256 * (A : ℝ) / q := by
+  have hmp : ((256 * q ^ 2 : ℕ) : ℝ) * p = 256 * (A : ℝ) := by
     rw [hp, hA]; push_cast; field_simp
   have hf2 : ((256 * q ^ 2).choose u : ℝ) * p ^ u ≤ (1 / 4) ^ (4096 * A) := by
     have hc : ((256 * q ^ 2).choose u : ℝ) ≤ ((256 * q ^ 2 : ℕ) : ℝ) ^ u / u.factorial :=
       Nat.choose_le_pow_div u _
-    have hfact : (u : ℝ) ^ u / u.factorial ≤ exp u := pow_div_factorial_le_exp (by positivity) u
+    have hfact : (u : ℝ) ^ u / u.factorial ≤ exp u :=
+      pow_div_factorial_le_exp (u : ℝ) (by positivity) u
     have he : exp (1 : ℝ) ≤ 3 := by have := exp_one_lt_d9; linarith
     have hfpos : (0 : ℝ) < u.factorial := by exact_mod_cast Nat.factorial_pos u
     -- (mp)^u / u! ≤ (e mp / u)^u ≤ (1/4)^u
-    have hratio : exp 1 * (256 * (A : ℝ) / q) / u ≤ 1 / 4 := by
+    have hratio : exp 1 * (256 * (A : ℝ)) / u ≤ 1 / 4 := by
       have hA4 : (4096 : ℝ) * A ≤ u := by exact_mod_cast hu4
-      have hAq : (A : ℝ) / q ≤ A := div_le_self (Nat.cast_nonneg _) (by exact_mod_cast (show 1 ≤ q by omega))
       rw [div_le_iff₀ huR]
-      have : exp 1 * (256 * (A : ℝ) / q) ≤ 3 * (256 * A) := by
-        rw [mul_div_assoc]
-        apply mul_le_mul he _ (by positivity) (by norm_num)
-        calc 256 * (A : ℝ) / q = 256 * ((A : ℝ) / q) := by ring
-          _ ≤ 256 * A := by linarith
-      nlinarith
+      have : exp 1 * (256 * (A : ℝ)) ≤ 3 * (256 * A) :=
+        mul_le_mul_of_nonneg_right he (by positivity)
+      linarith
     calc ((256 * q ^ 2).choose u : ℝ) * p ^ u
         ≤ ((256 * q ^ 2 : ℕ) : ℝ) ^ u / u.factorial * p ^ u :=
           mul_le_mul_of_nonneg_right hc (pow_nonneg hp0 _)
-      _ = (256 * (A : ℝ) / q) ^ u / u.factorial := by rw [← hmp, mul_pow]; ring
-      _ = (256 * (A : ℝ) / q / u) ^ u * ((u : ℝ) ^ u / u.factorial) := by
-          rw [div_pow]; field_simp
-      _ ≤ (256 * (A : ℝ) / q / u) ^ u * exp u :=
+      _ = (256 * (A : ℝ)) ^ u / u.factorial := by rw [← hmp, mul_pow]; ring
+      _ = (256 * (A : ℝ) / u) ^ u * ((u : ℝ) ^ u / u.factorial) := by
+          rw [mul_div_assoc', div_pow, div_mul_cancel₀ _ (pow_ne_zero _ huR.ne')]
+      _ ≤ (256 * (A : ℝ) / u) ^ u * exp u :=
           mul_le_mul_of_nonneg_left hfact (by positivity)
-      _ = (exp 1 * (256 * (A : ℝ) / q) / u) ^ u := by
-          rw [← exp_one_pow, mul_pow, div_pow, div_pow, div_pow]; ring
+      _ = (exp 1 * (256 * (A : ℝ)) / u) ^ u := by
+          rw [← exp_one_pow]; ring
       _ ≤ (1 / 4) ^ u := pow_le_pow_left₀ (by positivity) hratio u
       _ ≤ (1 / 4) ^ (4096 * A) := pow_le_pow_of_le_one (by norm_num) (by norm_num) hu4
   calc ((q ^ 3 * (q - 1)).choose j : ℝ) * ((256 * q ^ 2).choose u : ℝ) * p ^ t
@@ -126,7 +124,7 @@ theorem count_bound (q ℓ : ℕ) (hℓ : 1 ≤ ℓ) (hqℓ : ℓ ^ 2 ≤ q) (hq
         have h1 : 512 * q * ℓ + 1 ≤ 6144 * A := by
           rw [hA]; have : ℓ ≤ ℓ ^ 2 := by nlinarith
           nlinarith
-        have h2 : 6144 * A < 2 ^ (6144 * A) := Nat.lt_two_pow_self
+        have h2 : 6144 * A < 2 ^ (6144 * A) := Nat.lt_two_pow_self (n := 6144 * A)
         exact_mod_cast (h1.trans h2.le)
     _ = 1 := by
         rw [one_div, inv_pow, show (4 : ℝ) = 2 ^ 2 by norm_num, ← pow_mul, ← mul_assoc,

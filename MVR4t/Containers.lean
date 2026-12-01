@@ -5,12 +5,9 @@ Authors: Juan Pablo Traverso Gianini
 -/
 module
 
-public import Mathlib.Combinatorics.SimpleGraph.Basic
-public import Mathlib.Algebra.Order.Field.Basic
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import MVR4t.Graph
 public import Mathlib.Data.Real.Basic
-public import Mathlib.Data.Nat.Choose.Basic
-public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Sigma
 public import Mathlib.Data.Fintype.Powerset
 
 /-!
@@ -34,7 +31,7 @@ namespace MVR4t
 open Finset
 open scoped Classical
 
-variable {V : Type*} [Fintype V] [DecidableEq V]
+variable {V : Type*} [DecidableEq V]
 variable (G : SimpleGraph V) (R : ℕ) (pick : Finset V → V)
 
 /-- One step of the algorithm with membership oracle `S`. -/
@@ -164,10 +161,9 @@ lemma kwCover (I : Finset V) (hI : ∀ a ∈ I, ∀ b ∈ I, ¬ G.Adj a b) :
         · exfalso
           unfold kwStep at hw'
           split_ifs at hw' with hpI
-          · simp only [mem_sdiff, mem_insert, mem_filter, not_and, not_or] at hw'
-            have hadj : G.Adj (pick X) w := by
-              by_contra hna; exact (hw' hwX).2 ⟨hwX, hna⟩ |>.elim
-            exact hI _ hpI _ hwI hadj
+          · by_cases hadj : G.Adj (pick X) w
+            · exact hI _ hpI _ hwI hadj
+            · apply hw'; rw [mem_sdiff, mem_insert, mem_filter]; tauto
           · exact hw' (mem_erase.mpr ⟨hwv, hwX⟩)
 
 variable {G R pick}
@@ -238,10 +234,10 @@ lemma kwFp_card (β : ℝ) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1)
           _ < R := hj
 
 /-- Independent `t`-sets of `G`. -/
-noncomputable def indepSets (G : SimpleGraph V) (t : ℕ) : Finset (Finset V) :=
+noncomputable def indepSets [Fintype V] (G : SimpleGraph V) (t : ℕ) : Finset (Finset V) :=
   univ.filter (fun I => #I = t ∧ ∀ a ∈ I, ∀ b ∈ I, ¬ G.Adj a b)
 
-lemma sum_card_le_grouped (r : ℕ) (f : ℕ → ℕ) :
+lemma sum_card_le_grouped [Fintype V] (r : ℕ) (f : ℕ → ℕ) :
     ∑ S ∈ (univ : Finset (Finset V)).filter (fun S => #S ≤ r), f #S =
       ∑ j ∈ range (r + 1), (Fintype.card V).choose j * f j := by
   have hmaps : ∀ S ∈ (univ : Finset (Finset V)).filter (fun S => #S ≤ r), #S ∈ range (r + 1) := by
@@ -259,7 +255,7 @@ lemma sum_card_le_grouped (r : ℕ) (f : ℕ → ℕ) :
   · intro h; exact ⟨by omega, h⟩
 
 /-- **Proposition 4 (Kleitman–Winston counting).** -/
-theorem card_indep_le [Nonempty V] (β : ℝ) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) (R : ℕ)
+theorem card_indep_le [Fintype V] [Nonempty V] (β : ℝ) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) (R : ℕ)
     (hdeg : ∀ X : Finset V, R ≤ #X → ∃ v ∈ X, ((#X : ℝ) - 1) * β ≤ #(X.filter (G.Adj v)))
     (r : ℕ) (hr : (Fintype.card V : ℝ) * (1 - β) ^ r < R) (t : ℕ) :
     #(indepSets G t) ≤ ∑ j ∈ range (r + 1), (Fintype.card V).choose j * R.choose (t - j) := by
@@ -301,11 +297,10 @@ theorem card_indep_le [Nonempty V] (β : ℝ) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1
         (mem_inter.mp (kwFp_subset G R pick I _ univ rfl hx)).1
       have hfpJ : kwFp G R pick J univ ⊆ J := fun x hx =>
         (mem_inter.mp (kwFp_subset G R pick J _ univ rfl hx)).1
-      have h2' : I \ kwFp G R pick I univ = J \ kwFp G R pick J univ := by
-        have := h2; rw [h1] at this ⊢; exact eq_of_heq this
+      have h2' : I \ kwFp G R pick I univ = J \ kwFp G R pick J univ := eq_of_heq h2
       calc I = kwFp G R pick I univ ∪ (I \ kwFp G R pick I univ) :=
             (union_sdiff_of_subset hfpI).symm
-        _ = kwFp G R pick J univ ∪ (J \ kwFp G R pick J univ) := by rw [h1, ← h2', h1]
+        _ = kwFp G R pick J univ ∪ (J \ kwFp G R pick J univ) := by rw [h2', h1]
         _ = J := union_sdiff_of_subset hfpJ
   refine hinj.trans ?_
   rw [hT, card_sigma]
